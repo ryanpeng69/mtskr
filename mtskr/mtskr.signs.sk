@@ -35,8 +35,8 @@ function mtskr_formatArrivalCountdownTimespan(timespan: timespan) :: string:
             return "%{_m}%m"
     return ""
 function mtskr_arrivalCountdown(world: world, platform: string, siding: string) :: int: # ticks
-    add {-MTskR::routes::%{_world}%::%{_siding}%::out::*} to {_nodes::*}
-    add {-MTskR::routes::%{_world}%::%{_siding}%::in::*} to {_nodes::*}
+    loop indexes of {-MTskR::routes::%{_world}%::%{_siding}%::*}:
+        add {-MTskR::routes::%{_world}%::%{_siding}%::%loop-value%::*} to {_nodes::*}
     set {_splitPlatform::*} to {_platform} split at "."
     set {_splitSiding::*} to {_siding} split at "."
     set {_ticks} to 0
@@ -69,13 +69,17 @@ function mtskr_startArrivalSign(world: world, platform: string):
     set {_signYaml} to "MTskR.data.signs.%{_world}%"
     set {_railYaml} to "MTskR.data.rails.%{_world}%"
     set {_thread} to (last element of indexes of {-MTskR::signs::%{_world}%::%{_platform}%::running::*}) parsed as int + 1
-    loop indexes of {-MTskR::signs::%{_world}%::%{_platform}%::running::*}:
-        set {-MTskR::signs::%{_world}%::%{_platform}%::running::%loop-value%} to false
+    transform {-MTskR::signs::%{_world}%::%{_platform}%::running::*} with false
     set {-MTskR::signs::%{_world}%::%{_platform}%::running::%{_thread}%} to true
     while yaml value "%{_platform}%.type" of {_railYaml} is "platform":
         wait 1 second
         if {-MTskR::signs::%{_world}%::%{_platform}%::running::%{_thread}%} is not true:
             stop loop
+        loop indexes of {-MTskR::signs::%{_world}%::%{_platform}%::displays::*}:
+            set {_keys::*} to loop-value parsed as "%int%,%int%,%int%"
+            set {_facing} to yaml value "%loop-value%.facing" of {_signYaml}
+            mtskr_fixSign(location({_keys::1}, {_keys::2}, {_keys::3}, {_world}), {_facing}, {_platform})
+            clear {_keys::*} and {_facing}
         set {_stop_time} to timespan(yaml value "%{_platform}%.platform.stop_time" of {_railYaml}, seconds)
         if indexes of {-MTskR::signs::%{_world}%::%{_platform}%::arrival::*} is set: # sidings
             loop indexes of {-MTskR::signs::%{_world}%::%{_platform}%::arrival::*}:
@@ -173,24 +177,15 @@ on skript stop:
         loop indexes of {-MTskR::signs::%loop-value-1%::*}:
             clear {-MTskR::signs::%loop-value-1%::%loop-value-2%::running::*}
             remove entities {-MTskR::signs::%loop-value-1%::%loop-value-2%::displays::*}
-on skript start:
-    wait 1 second
+on load:
     while players is not set:
         wait 1 second
-    wait 1 second
     loop worlds:
         set {_yaml} to "MTskR.data.signs.%loop-value%"
         loop yaml node keys "" of {_yaml}:
             set {_platform} to yaml value "%loop-value-2%.platform" of {_yaml}
-            if {_platform::*} does not contain {_platform}:
-                mtskr_startArrivalSign(loop-value-1, {_platform})
-            set {_platform::%loop-counter-2%} to {_platform}
-            set {_keys::*} to loop-value-2 parsed as "%int%,%int%,%int%"
-            set {_facing} to yaml value "%loop-value-2%.facing" of {_yaml}
-            mtskr_fixSign(location({_keys::1}, {_keys::2}, {_keys::3}, loop-value-1), {_facing}, {_platform::%loop-counter-2%})
-            clear {_platform} and {_keys::*} and {_facing}
+            mtskr_startArrivalSign(loop-value-1, {_platform})
 on unload:
     loop worlds:
         loop indexes of {-MTskR::signs::%loop-value%::*}:
-            loop indexes of {-MTskR::signs::%loop-value-1%::%loop-value-2%::running::*}:
-                set {-MTskR::signs::%loop-value-1%::%loop-value-2%::running::%loop-value-3%} to false
+            transform {-MTskR::signs::%loop-value-1%::%loop-value-2%::running::*} with false

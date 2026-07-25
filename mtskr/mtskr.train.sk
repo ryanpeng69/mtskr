@@ -76,7 +76,7 @@ effect let %player% edit train (of|in|for) [siding] %string% (in|of) [world] %wo
                         label: mtskr_message({_lang}, "trains.none")
                         trigger:
                             send mtskr_message({_lang}, "trains.none_msg")
-effect (kill|remove) (id:train [with id[entifier]] %integer%|all:[all] trains|last:last [spawned] train):
+effect (kill|remove) (id:train [with id[entifier]] %-object%|all:[all] trains|last:last [spawned] train):
     trigger:
         if parse tags contains "id":
             if indexes of {-MTskR::trains::%expr-1%::*} is set:
@@ -161,7 +161,7 @@ function mtskr_spawnTrain(train: string, loc: location):
         kill train {_id}
     else:
         send formatted mtskr_message({-MTskR::lang::CONSOLE}, "trains.model_dne", "name", {_train}) to console
-function mtskr_rideTrain(train: integer, player: player):
+function mtskr_rideTrain(train: object, player: player):
     if indexes of {-MTskR::trains::%{_train}%::*} is set:
         if size of {-MTskR::trains::%{_train}%::seats::*} - size of {-MTskR::trains::%{_train}%::passengers::*} is greater than 0:
             loop {-MTskR::trains::%{_train}%::seats::*}:

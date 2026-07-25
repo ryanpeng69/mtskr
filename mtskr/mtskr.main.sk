@@ -20,7 +20,7 @@ on tab complete of ("mtskr" or "mtskr:mtskr"):
         add "model, reload, config" split at ", " to tab completions for position 1
     else if sender is op:
         add "model, gui, reload, edit, route, config" split at ", " to tab completions for position 1
-    if tab arg 1 is "model":
+    if tab arg 1 matches "models?":
         if sender is console:
             set tab completions for position 2 to "list, download, sound" split at ", "
         else if sender is op:
@@ -42,7 +42,7 @@ on tab complete of ("mtskr" or "mtskr:mtskr"):
         else if tab arg 2 is "create":
             loop train models:
                 add "%loop-value% -f" to tab completions for position 3
-    else if tab arg 1 is "edit":
+    else if tab arg 1 matches "edit|modify|sidings?|platforms?":
         sender is op
         set {_yaml} to "MTskR.data.rails.%world of player%"
         set tab completions for position 2 to yaml node keys "" of {_yaml}
@@ -55,15 +55,17 @@ on tab complete of ("mtskr" or "mtskr:mtskr"):
         add "name" to tab completions for position 4
         if {_type} is "siding":
             add "train, schedule, route, stop" split at ", " to tab completions for position 4
-            if tab arg 4 is "train":
+            if tab arg 4 matches "trains?":
                 set tab completions for position 5 to train models
             else if tab arg 4 is "schedule":
                 set tab completions for position 5 to integers from 0 to 300
-            else if tab arg 4 is "route":
-                set tab completions for position 5 to yaml node keys "" of "MTskR.data.routes.%world of player%"
+            else if tab arg 4 matches "routes?":
+                set tab completions for position 5 to "add|remove|list" split at "|"
+                if tab arg 5 matches "add|remove":
+                    set tab completions for position 6 to yaml node keys "" of "MTskR.data.routes.%world of player%"
         else if {_type} is "platform":
             add "stop_time" to tab completions for position 4
-    else if tab arg 1 is "route":
+    else if tab arg 1 matches "routes?":
         sender is op
         set tab completions for position 2 to "remove, list, edit" split at ", "
         if tab arg 2 matches "edit|remove|delete":
@@ -80,7 +82,7 @@ on tab complete of ("mtskr" or "mtskr:mtskr"):
         set tab completions for position 2 to "config, data, scripts, script, all, lang" split at ", "
         if tab arg 2 is "script":
             set tab completions for position 3 to (all scripts where [input contains "mtskr."])
-    else if tab arg 1 is "config":
+    else if tab arg 1 matches "config|cfg|settings?|options?":
         non ops does not contain sender
         set tab completions for position 2 to "set, get, reset, list" split at ", "
         if tab arg 2 matches "set|get":
@@ -219,7 +221,7 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
                 set {_yaml} to "MTskR.data.rails.%{_world}%"
                 set {_type} to yaml value "%{_node}%.type" of {_yaml}
                 if {_type} matches "siding|platform":
-                    if arg-4 is "train":
+                    if arg-4 matches "trains?":
                         if {_type} is "siding":
                             if train models contains arg-5:
                                 set yaml value "%{_node}%.siding.train" of {_yaml} to {_lv}
@@ -243,17 +245,36 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
                                 send error mtskr_message({_lang}, "main.cmd.edit.schedule.none")
                         else:
                             send error mtskr_message({_lang}, "main.cmd.edit.schedule.not_siding")
-                    else if arg-4 is "route":
+                    else if arg-4 matches "routes?":
                         if {_type} is "siding":
                             set {_routeyaml} to "MTskR.data.routes.%{_world}%"
-                            if (yaml node keys "" of {_routeyaml}) contains arg-5:
-                                set yaml value "%{_node}%.siding.route" of {_yaml} to arg-5
-                                save yaml {_yaml} without extra lines between nodes
-                                play sound "entity.experience_orb.pickup"
+                            set {_cmd} to "/mtskr edit %arg-2% %arg-3% route "
+                            set {_route} to first element of ("%arg-6%" split at " ")
+                            if arg-5 matches "add|remove|list":
+                                if arg-5 is "add":
+                                    if (yaml node keys "" of {_routeyaml}) contains {_route}:
+                                        add {_route} to yaml list "%{_node}%.siding.route" of {_yaml}
+                                        save yaml {_yaml} without extra lines between nodes
+                                        play sound "entity.experience_orb.pickup"
+                                    else:
+                                        send error mtskr_message({_lang}, "main.cmd.edit.route.dne", "name", {_route})
+                                else if arg-5 is "remove":
+                                    if (yaml list "%{_node}%.siding.route" of {_yaml}) contains {_route}:
+                                        remove {_route} from yaml list "%{_node}%.siding.route" of {_yaml}
+                                        save yaml {_yaml} without extra lines between nodes
+                                        play sound "entity.experience_orb.pickup"
+                                        if 2nd element of ("%arg-6%" split at " ") is "dialog":
+                                            let player edit route of siding {_node} in player's world
+                                    else:
+                                        send error mtskr_message({_lang}, "main.cmd.edit.route.not_selected")
+                                else:
+                                    loop yaml list "%{_node}%.siding.route" of {_yaml}:
+                                        add "<sgt:%{_cmd}%remove %loop-value%>" to {_m::*}
+                                    send formatted join {_m::*} by " "
                             else:
-                                send error mtskr_message({_lang}, "main.cmd.route.does_not_exist", "id", arg-5)
+                                send formatted "&6<sgt:%{_cmd}%add >add <sgt:%{_cmd}%remove >remove <cmd:%{_cmd}%list>list"
                         else:
-                            send error mtskr_message({_lang}, "main.cmd.route.not_siding")
+                            send error mtskr_message({_lang}, "main.cmd.edit.route.not_siding")
                     else if arg-4 is "stop_time":
                         if {_type} is "platform":
                             set {_stop_time} to arg-5 parsed as int
@@ -358,50 +379,37 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
         else if (whether arg-1 matches "routes?") and (whether sender is op) are true:
             set {_yaml} to "MTskR.data.routes.%world of player%"
             if arg-2 is "edit":
-                set {_input::*} to regex split arg-3 at "(?<=^[^\.|\|\|]+)(\.|\|\|)(?=in$|out$)"
-                regex replace "^#" with "" in {_input::1}
-                if (yaml node keys "" of {_yaml}) contains {_input::1}:
-                    set {_name} to yaml value "%{_input::1}%.name" of {_yaml}
-                    set {_color} to yaml value "%{_input::1}%.color" of {_yaml}
+                if (yaml node keys "" of {_yaml}) contains arg-3:
+                    set {_color} to yaml value "%arg-3%.color" of {_yaml}
                     if arg-4 is "name":
-                        if arg-5 is set:
+                        if arg-5 matches "[^\s\.]+":
                             if arg-6 is set:
-                                set {_fullname} to "%arg-5% %arg-6%"
+                                set {_newname} to "%arg-5% %arg-6%"
                             else:
-                                set {_fullname} to arg-5
-                            set yaml value "%{_input::1}%.name" of {_yaml} to {_fullname}
+                                set {_newname} to arg-5
+                            set yaml value "%{_newname}%.color" of {_yaml} to {_color}
+                            set yaml list "%{_newname}%.nodes" of {_yaml} to yaml list "%arg-3%.nodes" of {_yaml}
+                            clear yaml value arg-3 of {_yaml}
+                            save yaml {_yaml} without extra lines between nodes
                         else:
-                            send error mtskr_message({_lang}, "main.cmd.removeroute.name_false")
+                            send error mtskr_message({_lang}, "items_function.route_creator.false", ("regex", "examples"), ("[^\s\.]+", "e.g. &fexample1||outbound&7, &fexample3&7"))
                     else if arg-4 is "color":
                         if arg-5 matches "#?[0-9a-fA-F]{6}":
-                            set yaml value "%{_input::1}%.color" of {_yaml} to last 6 characters of arg-5
+                            set yaml value "%arg-3%.color" of {_yaml} to last 6 characters of arg-5
                             save yaml {_yaml} without extra lines between nodes
                         else:
                             send error mtskr_message({_lang}, "main.cmd.removeroute.color_false")
                     else:
                         send "&7===&6#%arg-3%&7==="
-                        send formatted "<sgt:/mtskr route edit %arg-3% name >&e%mtskr_message({_lang}, "main.cmd.removeroute.name")%&7: %{_name}%"
-                        send formatted "<sgt:/mtskr route edit %arg-3% color >&e%mtskr_message({_lang}, "main.cmd.removeroute.color")%&7: %{_color}%"
+                        send formatted "<sgt:/mtskr route edit %arg-3% name %arg-3%>&e%mtskr_message({_lang}, "main.cmd.removeroute.name")%&7: %arg-3%"
+                        send formatted "<sgt:/mtskr route edit %arg-3% color %{_color}%>&e%mtskr_message({_lang}, "main.cmd.removeroute.color")%&7: %{_color}%"
                         send formatted "<sgt:/mtskr route remove %arg-3%>&c%mtskr_message({_lang}, "main.cmd.removeroute.delete")%"
                 else:
                     make player execute command "mtskr route list"
             else if arg-2 matches "remove|delete":
-                set {_input::*} to regex split arg-3 at "(?<=^[^\.|\|\|]+)(\.|\|\|)(?=in$|out$)"
-                regex replace "^#" with "" in {_input::1}
-                if (yaml node keys "" of {_yaml}) contains {_input::1}:
-                    set {_name} to yaml value "%{_input::1}%.name" of {_yaml}
-                    set {_color} to yaml value "%{_input::1}%.color" of {_yaml}
-                    if {_input::2} is not set:
-                        set {_input::2} to ""
-                    send formatted mtskr_message({_lang}, "main.cmd.removeroute.removed", ("bound", "color", "name"), ({_input::2}, {_color}, {_name}))
-                    if arg-3 matches "\d+((\.|\|\|)(in|out))?":
-                        delete yaml value arg-3 of {_yaml}
-                        yaml node keys {_input::1} of {_yaml} does not contain "out"
-                        yaml node keys {_input::1} of {_yaml} does not contain "in"
-                        delete yaml value {_input::1} of {_yaml}
-                    else:
-                        make player execute command "mtskr route list remove"
-                        stop trigger
+                if (yaml node keys "" of {_yaml}) contains arg-3:
+                    send formatted mtskr_message({_lang}, "main.cmd.removeroute.removed", ("color", "name"), ({_color}, {_name}))
+                    delete yaml value arg-3 of {_yaml}
                     save yaml {_yaml} without extra lines between nodes
                 else:
                     make player execute command "mtskr route list remove"
@@ -411,22 +419,14 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
                 else:
                     send formatted mtskr_message({_lang}, "main.cmd.removeroute.list_edit", "world", world of player)
                 loop (yaml node keys "" of {_yaml}):
-                    loop "out" and "in":
-                        set {_key} to "%loop-value-1%.%loop-value-2%"
-                        yaml path {_key} of {_yaml} exists
-                        set {_name} to yaml value "%loop-value-1%.name" of {_yaml}
-                        set {_color} to yaml value "%loop-value-1%.color" of {_yaml}
-                        set {_nodes::*} to yaml list "%{_key}%.nodes" of {_yaml}
-                        set {_short} to "&f"
-                        loop 5 times:
-                            set {_c} to {_nodes::%loop-value-3%}
-                            if {_c} is set:
-                                set {_short} to "%{_short}% %{_c}%"
-                        set {_nodes} to join {_nodes::*} by " "
-                        if arg-3 matches "remove|delete":
-                            add "&7%{_key}%: <ttp:%{_nodes}%><cmd:mtskr route remove %{_key}%><#%{_color}%>%{_name}%" to {_list::*}
-                        else:
-                            add "&7%{_key}%: <ttp:%{_nodes}%><cmd:mtskr route edit %{_key}%><#%{_color}%>%{_name}%" to {_list::*}
+                    set {_key} to loop-value
+                    set {_color} to yaml value "%loop-value-1%.color" of {_yaml}
+                    set {_nodes::*} to yaml list "%{_key}%.nodes" of {_yaml}
+                    set {_nodes} to join {_nodes::*} by " "
+                    if arg-3 matches "remove|delete":
+                        add "<ttp:%{_nodes}%><sgt:mtskr route remove %{_key}%><#%{_color}%>%{_key}%" to {_list::*}
+                    else:
+                        add "<ttp:%{_nodes}%><cmd:mtskr route edit %{_key}%><#%{_color}%>%{_key}%" to {_list::*}
                 send formatted join {_list::*} by "<reset>&7, "
         else if (whether arg-1 matches "config|cfg|settings?|options?") and (whether non ops does not contain sender) are true:
             if arg-2 is "set":

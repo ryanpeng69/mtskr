@@ -17,7 +17,8 @@ main:
         none: "&c請在第5個參數填發車間隔時間(秒)。"
         not_siding: "&c只有側線才有發車間隔。"
       route:
-        does_not_exist: "&c沒有id為 %id% 的路線。"
+        dne: "&c沒有名為 %id% 的路線。"
+        not_selected: "&c這個側線沒有這個路線。"
         not_siding: "&c只有側線才有路線。"
       stop_time:
         out: "&c停留時間應介於5和60。"
@@ -39,11 +40,10 @@ main:
           refresh_route: "刷新路線"
           stop: "停止運行"
     removeroute:
-      removed: "&e%bound% 方向的路線 <#%color%>%name% &e移除了。"
+      removed: "&e路線 <#%color%>%name% &e移除了。"
       list_remove: "&6%world% &e中的路線&7：&e點擊移除。"
       list_edit: "&6%world% &e中的路線&7：&e點擊編輯。"
       name: "名稱"
-      name_false: "&c請填寫一個名稱。"
       color: "顏色"
       color_false: "&c這不是一個正確的十六進位顏色。"
       delete: "移除"
@@ -148,11 +148,10 @@ tutorial:
       &b2. &e獲取一個 &6路線創建器。
       &b3. &e使用路線創建器選取 &6順行 &e必經的節點，更多節點將在側線運行時載入。這可以讓你的路線有多個側線在跑。<ttp:不需要選取每個節點，你可以只選取月台尾端。選取更多的節點有助於一個複雜的鐵路。>&2*<reset>
       &b4. &e蹲下右鍵路線創建器，他會顯示一個對話框讓你建立路線。
-      &b5. &e請填寫一個結尾為&6.out &e或 &6||out &e並在下方選擇一個顏色。
+      &b5. &e請填寫一個名稱<ttp:推薦像MTR一樣以 ||Outbound 結尾，你也可以使用任何方向。\n例如： ||Northbound, ||北上>&e並在下方選擇一個顏色。
       &b6. &e點擊&6建立&e。
-      &b7. &e使用 <cmd:mtskr route>&6/mtskr route<reset> &e查看你剛建立的路線並記下他的id。
-      &b8. &e再拿出路線創建器選擇 &6逆行 &e的節點。
-      &b9. &e用這個名稱：&6#&7<&6id&7>&6.in &e或 &6#&7<&6id&7>&6||in &e建立路線，將 &6<id> &e替換成第7步獲得的id。
+      &b7. &e再拿出路線創建器選擇 &6逆行 &e的節點。
+      &b8. &e再次建立路線。你可以用跟之前不同的名稱或顏色。
 
       <ttp:點擊繼續><cmd:mtskr help create_railway 5>&e點擊使用 &6/mtskr help create_railway 5 &e繼續。
     5: | # 你可以修改第10行
@@ -165,7 +164,7 @@ tutorial:
       &b6. &e點擊&6刷新路線，MTskR會載入路線，列車就會開始移動了。
       &e你可以用同樣的方式編輯月台。
 
-      &aEnjoy your journey! &7- &o<link:https://github.com/ryanpeng69>RyanPeng69 2026/7/16<reset>
+      &aEnjoy your journey! &7- &o<link:https://github.com/ryanpeng69>RyanPeng69 2026/7/25<reset>
 
       &7<link:https://github.com/ryanpeng69/mtskr>GitHub<reset> &8| &7<link:https://discord.gg/kSSmEyVSRR>Discord<reset> &8| &7<link:https://mtskr.up.railway.app/>Web<reset>      
 items: # 請不要修改lore的格式或行數
@@ -310,12 +309,11 @@ items_function:
   route_creator:
     title: "MTskR - 建立路線"
     body: "列車一定會經過以下節點。\n載入路線時會載入更多節點。"
-    name_instruction: "名稱必須用 &e||out&f 或 &e||in&f 結尾以決定方向。\n如果已經建立另一個方向，\n使用 &e/mtskr route&f 獲取id並用此名稱：&e#&7<&6id&7>&e||&7<&6out&7|&6in&7>&f\n在打 &e\\&f 時按住 shift 打出 &e|&f 或直接使用 &e.&f。"
-    name: "名稱 &c請遵守上述規則"
+    name: "名稱 %regex%"
     color: "顏色(十六進位)"
     create: "建立"
-    created: "&e已建立路線 <#%color%>%name% &e的 %bound% 方向。"
-    log: "[MTskR] %player% 已建立 路線 '<#%color%>%name%<reset>' 的 %bound% 方向，id: %id%。"
+    created: "&e已建立路線 <#%color%>%name%。"
+    log: "[MTskR] %player% 已建立 路線 <#%color%>%name%<reset>"
     select: "&c至少要選擇一個節點。"
     remove: "&e已移除 %node%。"
     add: "&e已新增 %node%。"
@@ -366,7 +364,7 @@ models:
   log: "[MTskR] %player% 已儲存模型 %name%，%blocks% 個方塊中 有 %doors% 個門 和 %seats% 個座椅。"
 route:
   no_path: "[MTskR] &e在 '%world%' 的 '%start%' 和 '%end%' 之間找不到路徑。"
-  empty: "[MTskR] &e'%world%' 中的 路線 %id% 是空的。"
+  empty: "[MTskR] &e'%world%' 中的 路線 %name% 是空的。"
   title: "MTskR - 選擇路線"
   body: "點擊為側線選擇路線。"
   current: "現在的路線："

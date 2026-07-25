@@ -238,12 +238,9 @@ on right click:
                             width: 380
                         add text body:
                             contents: join {_nodes::*} by nl
-                        add text body:
-                            contents: mtskr_message({_lang}, "items_function.route_creator.name_instruction")
-                            width: 380
                     inputs:
                         add text input:
-                            label: mtskr_message({_lang}, "items_function.route_creator.name")
+                            label: mtskr_message({_lang}, "items_function.route_creator.name", "regex", "[^\s\.]+")
                             key: "name"
                         add text input:
                             label: mtskr_message({_lang}, "items_function.route_creator.color")
@@ -253,28 +250,18 @@ on right click:
                             label: mtskr_message({_lang}, "items_function.route_creator.create")
                             trigger:
                                 set {_input} to string tag "name" of event-nbt
-                                if {_input} matches "([^\.|\|\|]+|#\d+)(\.|\|\|)(in|out)":
-                                    set {_name::*} to regex split {_input} at "(?<=^[^\.|\|\|]+)(\.|\|\|)(?=in$|out$)"
-                                    if {_name::1} matches "#\d+":
-                                        set {_id} to last element of split {_name::1} at "#"
-                                        set {_color} to yaml value "%{_id}%.color" of {_yaml}
-                                        set {_name} to yaml value "%{_id}%.name" of {_yaml}
-                                    else:
-                                        set {_id} to last element of (yaml node keys "" of {_yaml}) parsed as int + 1
-                                        set {_color} to string tag "color" of event-nbt
-                                        set {_name} to {_name::1}
+                                if {_input} matches "[^\s\.]+":
+                                    set {_color} to string tag "color" of event-nbt
                                     set player's tool to route creator
-                                    if yaml path {_id} of {_yaml} does not exist:
-                                        if {_color} does not match "[0-9a-fA-F]{6}":
-                                            set {_color} to "ffffff"
-                                        set yaml value "%{_id}%.name" of {_yaml} to {_name}
-                                        set yaml value "%{_id}%.color" of {_yaml} to {_color}
-                                    set yaml list "%{_id}%.%{_name::2}%.nodes" of {_yaml} to {_nodes::*}
-                                    send formatted mtskr_message({_lang}, "items_function.route_creator.created", ("bound", "color", "name"), ({_name::2}, {_color}, {_name})) to player
-                                    send formatted mtskr_message({-MTskR::lang::CONSOLE}, "items_function.route_creator.log", ("player", "bound", "color", "name", "id"), (player, {_name::2}, {_color}, {_name}, {_id})) to console
+                                    if {_color} does not match "[0-9a-fA-F]{6}":
+                                        set {_color} to "ffffff"
+                                    set yaml value "%{_input}%.color" of {_yaml} to {_color}
+                                    set yaml list "%{_input}%.nodes" of {_yaml} to {_nodes::*}
+                                    send formatted mtskr_message({_lang}, "items_function.route_creator.created", ("color", "name"), ({_color}, {_input})) to player
+                                    send formatted mtskr_message({-MTskR::lang::CONSOLE}, "items_function.route_creator.log", ("player", "color", "name"), (player, {_color}, {_input})) to console
                                     save yaml {_yaml} without extra lines between nodes
                                 else:
-                                    send error mtskr_message({_lang}, "items_function.route_creator.false", ("regex", "examples"), ("([^\.|\|\|]+|#\d+)(\.|\|\|)(in|out)", "e.g. &fexample1||out&7, &fexample2.in&7, &f#1.in")) to player
+                                    send error mtskr_message({_lang}, "items_function.route_creator.false", ("regex", "examples"), ("[^\s\.]+", "e.g. &fexample1||outbound&7, &fexample3&7")) to player
             else:
                 send actionbar mtskr_message({_lang}, "items_function.route_creator.select") to player
                 play sound "entity.villager.no" with seed 0 to player
@@ -301,16 +288,14 @@ on right click:
                     if yaml value "%{_event_str}%.%loop-value%.type" of {_yaml} matches "siding|platform":
                         add loop-value to {_filtered::*}
                 if size of {_filtered::*} is 1:
-                    set {_type} to yaml value "%{_event_str}%.%{_filtered::1}%.type" of {_yaml}
-                    wait 1 tick
-                    make player execute command "mtskr %{_type}% %{_event_str}% %{_filtered::1}%"
+                    make player execute command "mtskr edit %{_event_str}% %{_filtered::1}%"
                 else if size of {_filtered} is greater than 1:
                     send formatted "&9==========" to player
                     loop {_rails::*}:
                         set {_type} to yaml value "%{_event_str}%.%loop-value%.type" of {_yaml}
                         set {_dist} to distance between event-block and mtskr_nodeLoc(loop-value, {_world})
                         set {_cte} to mtskr_message({_lang}, "items_function.brush.edit")
-                        send formatted "<ttp:%{_cte}%><cmd:mtskr %{_type}% %{_event_str}% %loop-value%><%mtskr color of {_type}%>%loop-value%&7(%{_dist}%)" to player
+                        send formatted "<ttp:%{_cte}%><cmd:mtskr edit %{_event_str}% %loop-value%><%mtskr color of {_type}%>%loop-value%&7(%{_dist}%)" to player
                     send formatted "&9==========" to player
                 else:
                     send actionbar mtskr_message({_lang}, "items_function.brush.false") to player

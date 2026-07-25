@@ -34,11 +34,16 @@ function mtskr_urlRequestJson(urlText: string) :: string:
         return "&cError: %{_connection}.getResponseCode()%"
     else:
         return "&cError: %mtskr_message({-MTskR::lang::CONSOLE}, "models_download.no_resp_code")%"
+function mtskr_clear_fetch_model_cache(seconds: integer):
+    wait 30 seconds
+    time since {-MTskR::temp::last::fetchmodels} >= {_seconds}
+    clear {-MTskR::temp::last::fetchmodels}
+    clear {-MTskR::temp::fetchmodels::*}
 effect (get|fetch) [all|every] models [(on|from) web] [by %sender%]:
     trigger:
         delay effect
         if {-MTskR::temp::last::fetchmodels} is set:
-            time since {-MTskR::temp::last::fetchmodels} is smaller than 30 seconds
+            time since {-MTskR::temp::last::fetchmodels} is smaller than timespan(mtskr config "fetch_model_frequency", seconds)
             continue
         set {-MTskR::temp::last::fetchmodels} to now
         set {_jsonString} to mtskr_urlRequestJson("https://mtskr.up.railway.app/get/models" )
@@ -66,6 +71,7 @@ effect (get|fetch) [all|every] models [(on|from) web] [by %sender%]:
                     set {-MTskR::temp::fetchmodels::%{_id}%::author} to {_author}
                     set {-MTskR::temp::fetchmodels::%{_id}%::time} to {_time}
                     set {-MTskR::temp::fetchmodels::%{_id}%::description} to {_description}
+                mtskr_clear_fetch_model_cache(mtskr config "fetch_model_frequency")
         continue
 effect: # open [page %integer% of] [list of] [all] [online] models [list] [online|on [mtskr] web] [list] (to|for) %player%
     patterns:

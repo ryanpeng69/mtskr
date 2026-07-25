@@ -114,19 +114,19 @@ Click on the end of the platform (the 2nd clicked rail node) you just created. Y
 
 Sneak-click your `route creator` and it will display a dialog for you to create the route.
 
-Please write a name that ends with `.out` or `||out`. Choose any color you like.
+Write a name you like and choose a color for it. Once done, click `create`.
 
-> e.g. `forest.out`
+> It is recommended to end the name with `||Outbound` like playing MTR. You may write any bound, just make sure you include `||` once. Examples: `Northboumd`, `||北上`
 
-This means that the train will depart from the siding and go through every node you selected. If there isn't a direct rail to a node, it will automatically find the nodes between them.
+The train will depart from the siding and go through every node you selected. If there isn't a direct rail to a node, it will automatically find the nodes between them.
 
 Now, select any node on the way back to the siding and create a route again.
 
-This time, please set the name to `#<id>.in` or `#<id>||in`. Get the `<id>` by typing `/mtskr route`, which will display the route you just created.
-
-> e.g. `#1||in`
+You may use any name or color, not required to be the same as the previous one.
 
 ### Modifying Sidings:
+
+#### Select Route:
 
 Finally, you have your rails set up, but how does the train know when and where to go?
 
@@ -134,9 +134,11 @@ Get a `brush` from the GUI and sneak-click on the start of the siding rail.
 
 In this GUI, you can modify the siding's name, departure interval, train type, route, etc.
 
-Let's click on `select route`, then select the route you just created.
+Let's click on `select route`, then select the routes you just created.
 
-But we still need trains, how do we build one?
+#### Select Model:
+
+We still need trains, how to build one?
 
 You can download one using `/mtskr model download` or create your own.
 
@@ -146,7 +148,7 @@ When you get the model, click on `select train` and select your model.
 
 If everything is configured correctly, your train will start moving after you press `refresh route`.
 
-Ask for help on [Discord](http://discord.gg/kSSmEyVSRR) if you find it difficult.
+Ask for help on [Discord](http://discord.gg/kSSmEyVSRR) if you find anything difficult.
 
 ### Creating Models:
 

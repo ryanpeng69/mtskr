@@ -17,7 +17,7 @@ expression mtskr config %string%:
         save yaml "MTskR.config"
 plural expression mtskr configs:
     get:
-        return "console_lang, model_maxium_blocks, tick_for_ride_train_detection, train_speed, door_move_ticks" split at ", "
+        return "console_lang, model_maxium_blocks, tick_for_ride_train_detection, train_speed, door_move_ticks, fetch_model_frequency" split at ", "
 expression mtskr config default [value] (of|for) %string%:
     get:
         if expr-1 is "console_lang":
@@ -30,6 +30,8 @@ expression mtskr config default [value] (of|for) %string%:
             return 0.5
         else if expr-1 is "door_move_ticks":
             return 5
+        else if expr-1 is "fetch_model_frequency":
+            return 30
         return
 effect (reset|fix) mtskr config:
     trigger:

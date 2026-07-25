@@ -17,7 +17,8 @@ main:
         none: "&cPlease specify the schedule in seconds at arg-5."
         not_siding: "&cSchedule is only available for sidings."
       route:
-        does_not_exist: "&cRoute with id %id% does not exist."
+        dne: "&cRoute named %name% does not exist."
+        not_selected: "&cThis siding does not have this route."
         not_siding: "&cRoute is only available for sidings."
       stop_time:
         out: "&cStop time must be between 5 and 60."
@@ -39,11 +40,10 @@ main:
           refresh_route: "Refresh Route"
           stop: "Stop Running"
     removeroute:
-      removed: "&e%bound% bound of route <#%color%>%name% &eremoved."
+      removed: "&eRoute <#%color%>%name% &eremoved."
       list_remove: "&eRoutes in world &6%world%&7: &eClick to remove."
       list_edit: "&eRoutes in world &6%world%&7: &eClick to edit."
       name: "Name"
-      name_false: "&cPlease write a name for it."
       color: "Color"
       color_false: "&cThis is not a valid hex color."
       delete: "Delete"
@@ -60,7 +60,7 @@ main:
       get: "Get"
 tutorial:
   home:
-    intro: <u><click:open_url:https://github.com/ryanpeng69/mtskr>MTskR</click></u> is a <u><click:open_url:https://github.com/SkriptLang/Skript>Skript</click></u> project by <u><click:open_url:https://github.com/ryanpeng69>RyanPeng69</click></u>.\nBringing <u><click:open_url:https://modrinth.com/project/XKPAmI6u>Jonathan Ho's Minecraft Transit Railway mod</click></u> into a Paper Server.
+    intro: <u><click:open_url:https://github.com/ryanpeng69/mtskr>MTskR</click></u> is a <u><click:open_url:https://github.com/SkriptLang/Skript>Skript</click></u> project by <u><click:open_url:https://github.com/ryanpeng69>RyanPeng69</click></u>.\nIt brings <u><click:open_url:https://modrinth.com/project/XKPAmI6u>Jonathan Ho's Minecraft Transit Railway mod</click></u> into a Paper Server.
     btn:
       items_gui: "Items GUI"
       cmd: "View Commands"
@@ -148,14 +148,13 @@ tutorial:
       &b2. &eTake out a &6Route Creator.
       &b3. &eClick on the required nodes for the &6outbound &eof your route; the trains for this route will pass through these nodes. More nodes will be calculated when the route is loaded by a siding.<ttp:You don't have to select every node, but it will improve the calculation when you have a complex system.>&2*<reset>
       &b4. &eSneak right-click with the same route creator. It will open a dialog to create a route.
-      &b5. &eWrite a name that ends with &6.out &eor &6||out &eand choose a color below.
+      &b5. &eWrite a name you like&2<ttp:It is recommended to end the name with ||Outbound like playing MTR. You may write any bound, just make sure you include || once.\nExamples: Northbound, ||北上>*<reset> &eand choose a color below.
       &b6. &eClick &6Create&e.
-      &b7. &eType <cmd:mtskr route>&6/mtskr route<reset> &eto view the route you just created and memorize the id.
-      &b8. &eSelect the nodes for the &6inbound&e.
-      &b9. &eCreate a route named &6#&7<&6id&7>&6.in &eor &6#&7<&6id&7>&6||in&e, replace &6<id> &ewith the one you just got at step 7.
+      &b7. &eSelect the nodes for the &6inbound&e.
+      &b8. &eCreate a route again, you may use any name or color, not required to be the same as the previous one.
 
       <ttp:Click to continue><cmd:mtskr help create_railway 5>&eClick to use &6/mtskr help create_railway 5 &eto continue.
-    5: |
+    5: | # You may modify line 10
       &bStep 5 &7- &6Modifying Sidings
       &b1. &eTake the &6MTskR Brush.
       &b2. &eSneak click on the first node of the siding<ttp:The node that you clicked first to create the siding.>&2*<reset> &eto open the dialog.
@@ -165,7 +164,7 @@ tutorial:
       &b6. &eClick on 'Refresh Route'. It will calculate the path passing through all mentioned nodes and back to the siding. Trains will start moving.
       &eYou can modify a platform in the same way as modifying a siding.
 
-      &aEnjoy your journey! &7- &o<link:https://github.com/ryanpeng69>RyanPeng69 2026/7/16<reset>
+      &aEnjoy your journey! &7- &o<link:https://github.com/ryanpeng69>RyanPeng69 2026/7/25<reset>
 
       &7<link:https://github.com/ryanpeng69/mtskr>GitHub<reset> &8| &7<link:https://discord.gg/kSSmEyVSRR>Discord<reset> &8| &7<link:https://mtskr.up.railway.app/>Web<reset>      
 items: # It is not a good idea to change the size or format of the lines.
@@ -310,12 +309,11 @@ items_function:
   route_creator:
     title: "MTskR - Create Route"
     body: "The train must go through the following nodes.\nMore nodes will be loaded as the route is selected for a siding."
-    name_instruction: "Name must end with &e||out&f or &e||in&f at the end to specify bound.\nIf you already created another bound for the route,\ndo &e/mtskr route&f to get the id then type &e#&7<&6id&7>&e||&7<&6out&7|&6in&7>&f\nType &e\\&f while holding shift to type &e|&f or just use a &e.&f instead."
-    name: "Name &cPlease read above instructions"
+    name: "Name %regex%"
     color: "Color (hex)"
     create: "Create"
-    created: "&e%bound% bound of route <#%color%>%name% &ecreated."
-    log: "[MTskR] %player% created %bound% bound route '<#%color%>%name%<reset>', id: %id%."
+    created: "&eRoute <#%color%>%name% &ecreated."
+    log: "[MTskR] %player% created route <#%color%>%name%"
     select: "&cYou must select a node to create route."
     remove: "&eRemoved %node%."
     add: "&eAdded %node%."
@@ -366,7 +364,7 @@ models:
   log: "[MTskR] %player% saved train model %name% with %doors% doors and %seats% seats among %blocks% blocks."
 route:
   no_path: "[MTskR] &eNo path found from '%start%' to '%end%' in world '%world%'."
-  empty: "[MTskR] &eRoute with id %id% in world %world% is empty."
+  empty: "[MTskR] &eRoute named %name% in world %world% is empty."
   title: "MTskR - Select Route"
   body: "Click to select the route for the siding."
   current: "Current route: "
