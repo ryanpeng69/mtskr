@@ -126,7 +126,6 @@ command /mtskrinstaller [<text>]:
                 scripts without paths does not contain loop-index
                 arg-1 is "update"
             then:
-                set {_path} to 
                 add "plugins/Skript/scripts/%{_dir}%%loop-index%" to {_download::path::*}
                 add loop-value to {_download::url::*}
         if {_download::path::*} is not set:
