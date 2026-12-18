@@ -126,9 +126,10 @@ command /mtskrinstaller [<text>]:
                 scripts without paths does not contain loop-index
                 arg-1 is "update"
             then:
-                set {_path} to "plugins/Skript/scripts/%{_dir}%%loop-index%"
-                set {_download::%{_path}%} to loop-value
-        if {_download::*} is not set:
+                set {_path} to 
+                add "plugins/Skript/scripts/%{_dir}%%loop-index%" to {_download::path::*}
+                add loop-value to {_download::url::*}
+        if {_download::path::*} is not set:
             if arg-1 is "download":
                 send formatted "[MTskR] &eMTskR is already installed."
                 stop trigger
@@ -144,16 +145,16 @@ command /mtskrinstaller [<text>]:
                 loop-index is "en_us.yml"
                 arg-1 split at "," contains loop-index
             then:
-                set {_path} to "plugins/Skript/scripts/%{_dir}%lang/%loop-index%"
-                set {_download::%{_path}%} to loop-value
-        set {_files} to size of {_download::*}
+                add "plugins/Skript/scripts/%{_dir}%lang/%loop-index%" to {_download::path::*}
+                add loop-value to {_download::url::*}
+        set {_files} to size of {_download::path::*}
         set {_now} to now
-        loop {_download::*}:
+        loop {_download::path::*}:
             send actionbar "Downloading &6%loop-counter%&f/&6%{_files}% files &7(%loop-counter / {_files} * 100%%%)"
-            mtskr_download(loop-value, loop-index)
-            set {_time::%loop-index%} to time since {_now}
-            add {_time::%loop-index%} to {_time}
-            send formatted "[MTskR] Downloaded %loop-index% in %time since {_now}%." to console
+            mtskr_download({_download::url::%loop-index%}, loop-value)
+            set {_time::%loop-value%} to time since {_now}
+            add {_time::%loop-value%} to {_time}
+            send formatted "[MTskR] Downloaded %loop-value% in %time since {_now}%." to console
             set {_now} to now
         send actionbar "&aDownloaded &6%{_files}% files. &7(%{_time}%)"
         send formatted "[MTskR] &aMTskR downloaded." to console
