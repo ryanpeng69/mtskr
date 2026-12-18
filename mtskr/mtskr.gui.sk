@@ -127,7 +127,7 @@ on inventory click:
                             set {_fname} to string tag "name" of event-nbt
                             replace ("\, /, :, *, ?, "", <, >, |,  " split at ", ") in {_fname} with "_"
                             set {_url} to new URL("https://mtskr.up.railway.app/get/models/%{_id}%")
-                            set {_file} to new File("plugins\Skript\scripts\%mtskr dir%models\%{_fname}%.yml")
+                            set {_file} to new File("plugins/Skript/scripts/%mtskr dir%models/%{_fname}%.yml")
                             {_file}.getParentFile().mkdirs()
                             set {_inputStream} to {_url}.openStream()
                             Files.copy({_inputStream}, {_file}.toPath(), StandardCopyOption.REPLACE_EXISTING)

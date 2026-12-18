@@ -6,8 +6,9 @@ expression mtskr dir[ectory]:
     get:
         set {_dir} to "%current script%"
         regex replace "(\\)?[^\\]+$" in {_dir} with "$1"
+        replace "\" with "/" in {_dir}
         if {_dir} does not contain "mtskr":
-            set {_dir} to "%{_dir}%mtskr\"
+            set {_dir} to "%{_dir}%mtskr/"
         return {_dir}
 expression mtskr config %string%:
     get:
@@ -50,7 +51,7 @@ effect (reload:[re]load|unload:unload) mtskr (:config|:data|language:lang[uage])
                     unload yaml "MTskR.data.routes.%loop-value%"
                     unload yaml "MTskR.data.signs.%loop-value%"
             else if parse tags contains "language":
-                set {_javaDir} to new File("plugins\Skript\scripts\%{_dir}%lang\")
+                set {_javaDir} to new File("plugins/Skript/scripts/%{_dir}%lang/")
                 set {_array} to {_javaDir}.listFiles()
                 loop ...{_array}:
                     set {_name} to loop-value.getName()
@@ -59,19 +60,19 @@ effect (reload:[re]load|unload:unload) mtskr (:config|:data|language:lang[uage])
         else:
             set {_dir} to mtskr dir
             if parse tags contains "config":
-                set {_config} to new File("plugins\Skript\scripts\%{_dir}%config.yml")
+                set {_config} to new File("plugins/Skript/scripts/%{_dir}%config.yml")
                 if {_config}.exists() is false:
-                    send formatted "[MTskR] &eConfig not found, created at plugins\Skript\scripts\%{_dir}%config.yml" to expr-1
-                load yaml "plugins\Skript\scripts\%{_dir}%config.yml" as "MTskR.config"
+                    send formatted "[MTskR] &eConfig not found, created at plugins/Skript/scripts/%{_dir}%config.yml" to expr-1
+                load yaml "plugins/Skript/scripts/%{_dir}%config.yml" as "MTskR.config"
                 fix mtskr config
                 set {-MTskR::lang::CONSOLE} to best mtskr language for mtskr config "console_lang"
             else if parse tags contains "data":
                 loop all worlds:
-                    load yaml "plugins\Skript\scripts\%{_dir}%data\rails\%loop-value%.yml" as "MTskR.data.rails.%loop-value%"
-                    load yaml "plugins\Skript\scripts\%{_dir}%data\routes\%loop-value%.yml" as "MTskR.data.routes.%loop-value%"
-                    load yaml "plugins\Skript\scripts\%{_dir}%data\signs\%loop-value%.yml" as "MTskR.data.signs.%loop-value%"
+                    load yaml "plugins/Skript/scripts/%{_dir}%data/rails/%loop-value%.yml" as "MTskR.data.rails.%loop-value%"
+                    load yaml "plugins/Skript/scripts/%{_dir}%data/routes/%loop-value%.yml" as "MTskR.data.routes.%loop-value%"
+                    load yaml "plugins/Skript/scripts/%{_dir}%data/signs/%loop-value%.yml" as "MTskR.data.signs.%loop-value%"
             else if parse tags contains "language":
-                set {_javaDir} to new File("plugins\Skript\scripts\%{_dir}%lang\")
+                set {_javaDir} to new File("plugins/Skript/scripts/%{_dir}%lang/")
                 set {_array} to {_javaDir}.listFiles()
                 loop ...{_array}:
                     set {_name} to loop-value.getName()

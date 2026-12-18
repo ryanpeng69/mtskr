@@ -33,7 +33,7 @@
 
 ### 1. Jar Installer (<a href="https://github.com/ryanpeng69/mtskrinstaller">mtskrInstaller.jar</a>)
 <ol>
-  <li>Download the <a href="https://github.com/ryanpeng69/mtskrinstaller">mtskrInstaller</a> plugin and place it in <code>plugins\</code>.</li>
+  <li>Download the <a href="https://github.com/ryanpeng69/mtskrinstaller">mtskrInstaller</a> plugin and place it in <code>plugins/</code>.</li>
   <li>Restart the server.</li>
   <li>Run <code>/mtskrinstallerjar requirements</code> to download the required plugins.</li>
   <li>Restart the server again.</li>
@@ -44,8 +44,8 @@
 
 ### 2. Skript Installer (<a href="https://github.com/ryanpeng69/mtskr/blob/main/mtskr/mtskr.installer.sk">mtskr.installer.sk</a>)
 <ol>
-  <li>Place the <a href="https://github.com/ryanpeng69/mtskr#requirements">required plugins</a> into the <code>plugins\</code> folder.</li>
-  <li>Move <a href="https://github.com/ryanpeng69/mtskr/blob/main/mtskr/mtskr.installer.sk">mtskr.installer.sk</a> into <code>plugins\Skript\scripts</code>.</li>
+  <li>Place the <a href="https://github.com/ryanpeng69/mtskr#requirements">required plugins</a> into the <code>plugins/</code> folder.</li>
+  <li>Move <a href="https://github.com/ryanpeng69/mtskr/blob/main/mtskr/mtskr.installer.sk">mtskr.installer.sk</a> into <code>plugins/Skript/scripts</code>.</li>
   <li>Run <code>/sk reload scripts</code> to reload the script.</li>
   <li>Run <code>/mtskrinstaller</code>; it will download additional files and automatically reload.</li>
   <li>Use <code>/mtskr config</code> to edit the configuration if needed.</li>
@@ -54,9 +54,9 @@
 
 ### 3. Manual Installation (<a href="https://github.com/ryanpeng69/mtskr">MTskR GitHub</a>)
 <ol>
-  <li>Place the <a href="https://github.com/ryanpeng69/mtskr#requirements">required plugins</a> into the <code>plugins\</code> folder.</li>
+  <li>Place the <a href="https://github.com/ryanpeng69/mtskr#requirements">required plugins</a> into the <code>plugins/</code> folder.</li>
   <li>Download everything from <a href="https://github.com/ryanpeng69/mtskr">GitHub</a>.</li>
-  <li>Place the files in <code>plugins\Skript\scripts\.\mtskr\</code>.</li>
+  <li>Place the files in <code>plugins/Skript/scripts/./mtskr/</code>.</li>
   <li>Run <code>/sk reload scripts</code>.</li>
   <li>Use <code>/mtskr config</code> to edit the configuration if needed.</li>
   <li>Run <code>/mtskr</code> to get started.</li>
@@ -68,7 +68,7 @@
 
   Required plugins: [Skript](https://github.com/SkriptLang/Skript), [SkBee](https://github.com/ShaneBeee/SkBee), [skript-reflect](https://github.com/SkriptLang/skript-reflect), [skript-yaml](https://github.com/Sashie/skript-yaml)
 
-  [Paper 1.20.5+](https://papermc.io/downloads/paper) (custom_data)
+  [Paper 1.21.7+](https://papermc.io/downloads/paper)
 
   Tested versions:
 
@@ -170,9 +170,9 @@ MTskR uses `YAML` files and `Skript variables`:
 
 #### YAML
 
-All MTskR data YAML files are stored in `plugins\Skript\scripts\.\mtskr\data\`.
+All MTskR data YAML files are stored in `plugins/Skript/scripts/./mtskr/data/`.
 
-The `config.yml` file is located in `plugins\Skript\scripts\.\mtskr\`.
+The `config.yml` file is located in `plugins/Skript/scripts/./mtskr/`.
 
 #### Variables
 

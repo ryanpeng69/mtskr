@@ -116,7 +116,7 @@ function mtskr_spawnTrain(train: string, loc: location):
         set {_spawn::loc} to middle of {_loc}
         set yaw of {_spawn::loc} to yaw of {_loc}
         set pitch of {_spawn::loc} to pitch of {_loc}
-        load yaml "plugins\Skript\scripts\%mtskr dir%models\%{_train}%.yml" as "MTskR.model.%{_train}%"
+        load yaml "plugins/Skript/scripts/%mtskr dir%models/%{_train}%.yml" as "MTskR.model.%{_train}%"
         set {_model_yaw} to yaml value "info.facing" of "MTskR.model.%{_train}%"
         set {_id} to (last element of indexes of {-MTskR::trains::*}) parsed as int + 1
         set {-MTskR::trains::%{_id}%::spawnloc} to {_spawn::loc}

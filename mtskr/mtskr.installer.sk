@@ -1,5 +1,5 @@
 # MTskR Installer
-# Put this file into plugins\Skript\scripts\...
+# Put this file into plugins/Skript/scripts/...
 # Run /mtskrinstaller to install MTskR
 # https://github.com/ryanpeng69/mtskr/
 import:
@@ -117,22 +117,23 @@ command /mtskrinstaller [<text>]:
                             set {_script::%{_name}%} to {_url}
         set {_dir} to "%current script%"
         regex replace "(\\)?[^\\]+$" in {_dir} with "$1"
+        replace "\" with "/" in {_dir}
         if {_dir} does not contain "mtskr":
-            set {_dir} to "%{_dir}%mtskr\"
+            set {_dir} to "%{_dir}%mtskr/"
         loop {_script::*}:
             loop-index ends with ".sk"
             if at least one of:
                 scripts without paths does not contain loop-index
                 arg-1 is "update"
             then:
-                set {_path} to "plugins\Skript\scripts\%{_dir}%%loop-index%"
+                set {_path} to "plugins/Skript/scripts/%{_dir}%%loop-index%"
                 set {_download::%{_path}%} to loop-value
         if {_download::*} is not set:
             if arg-1 is "download":
                 send formatted "[MTskR] &eMTskR is already installed."
                 stop trigger
         else if "%current script%" is not "%{_dir}%mtskr.installer.sk":
-            set {_javaFile} to new File("plugins\Skript\scripts\%current script%")
+            set {_javaFile} to new File("plugins/Skript/scripts/%current script%")
             set {_success} to {_javaFile}.delete()
             if {_success} is true:
                 send formatted "[MTskR] Installer moved." to console
@@ -143,7 +144,7 @@ command /mtskrinstaller [<text>]:
                 loop-index is "en_us.yml"
                 arg-1 split at "," contains loop-index
             then:
-                set {_path} to "plugins\Skript\scripts\%{_dir}%lang\%loop-index%"
+                set {_path} to "plugins/Skript/scripts/%{_dir}%lang/%loop-index%"
                 set {_download::%{_path}%} to loop-value
         set {_files} to size of {_download::*}
         set {_now} to now

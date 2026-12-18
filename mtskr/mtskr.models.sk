@@ -6,7 +6,7 @@ import:
 plural expression [MTskR] [train] models:
     return type: strings
     get:
-        set {_dir} to new File("plugins\Skript\scripts\%mtskr dir%models\")
+        set {_dir} to new File("plugins/Skript/scripts/%mtskr dir%models/")
         if {_dir}.exists() is true:
             set {_array} to {_dir}.listFiles()
             loop ...{_array}:
@@ -27,7 +27,7 @@ expression: # length of [mtskr] [train] model %string%
     get:
         if train models contains expr-1:
             set {_yaml} to "MTskR.model.%expr-1%"
-            load yaml "plugins\Skript\scripts\%mtskr dir%models\%expr-1%.yml" as {_yaml}
+            load yaml "plugins/Skript/scripts/%mtskr dir%models/%expr-1%.yml" as {_yaml}
             set {_raw_rl1} to yaml value "info.loc1" of {_yaml}
             set {_raw_rl2} to yaml value "info.loc2" of {_yaml}
             loop 2 times:
@@ -48,7 +48,7 @@ effect [1:force] create [MTskR] [train] model [with name|named] %string% [from %
         expr-2 is a player
         set {_fname} to expr-1
         replace ("\, /, :, *, ?, "", <, >, |,  " split at ", ") in {_fname} with "_"
-        set {_path} to "plugins\Skript\scripts\%mtskr dir%models\%{_fname}%.yml"
+        set {_path} to "plugins/Skript/scripts/%mtskr dir%models/%{_fname}%.yml"
         set {_file} to new File({_path})
         if parse mark contains 1:
             if {_file}.exists() is true:
@@ -132,7 +132,7 @@ effect [1:force] create [MTskR] [train] model [with name|named] %string% [from %
             send error mtskr_message({_lang}, "models.none") to expr-2
 condition [mtskr] [train] model [named|with name|with id[entifier]] %string% (is:(exists|is not missing)|not:(does( not|n't) exist|is missing)):
     check:
-        if (new File("plugins\Skript\scripts\%mtskr dir%models\%expr-1%.yml")).exists() is true:
+        if (new File("plugins/Skript/scripts/%mtskr dir%models/%expr-1%.yml")).exists() is true:
             if parse tags contains "is":
                 continue
         else if parse tags contains "not":

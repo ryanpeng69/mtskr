@@ -122,7 +122,7 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
             else if (whether arg-2 is "rebuild" and (whether sender is op) are true):
                 sender is a player
                 if mtskr model arg-3 exists:
-                    load yaml "plugins\Skript\scripts\%mtskr dir%models\%arg-3%.yml" as "MTskR.model.%arg-3%"
+                    load yaml "plugins/Skript/scripts/%mtskr dir%models/%arg-3%.yml" as "MTskR.model.%arg-3%"
                     set {_facing_yaw} to yaml value "info.facing" of "MTskR.model.%arg-3%"
                     set {_rotates} to closest quarter of player's yaw - {_facing_yaw}
                     if {_rotates} is smaller than 0:
@@ -152,7 +152,7 @@ command mtskr [<text>] [<text>] [<text>] [<text>] [<text>] [<texts>]:
                     set {_yaml} to "MTskR.model.%arg-3%"
                     if arg-4 matches "move|break|door_open|door_close":
                         if ...Registry.SOUNDS transformed using (input.getKey().toString()) contains arg-5:
-                            load yaml "plugins\Skript\scripts\%mtskr dir%models\%arg-3%.yml" as {_yaml}
+                            load yaml "plugins/Skript/scripts/%mtskr dir%models/%arg-3%.yml" as {_yaml}
                             set yaml value "sound.%arg-4%.key" of {_yaml} to arg-5
                             set {_split::*} to split "%arg-6%" at " "
                             if {_split::1} parsed as number is between 0 and 2:
